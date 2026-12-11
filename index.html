@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ResearchMind · Multi-Agent AI Research System</title>
+  <meta
+    name="description"
+    content="Browser-native recreation of AkarshVyas/Multi-agent-research-system powered by Gemini 2.5 Flash."
+  />
+
+  <!-- Fonts matching ResearchMind (Syne, DM Mono, DM Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Marked & DOMPurify for safe Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+</head>
+<body>
+  <!-- Top Utility Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="topbar-meta">
+        <span class="mono-tag">BASED ON AKARSHVYAS / MULTI-AGENT-RESEARCH-SYSTEM</span>
+        <span id="engineModePill" class="mono-pill"><code>Keyless Live Mode</code></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="openSettingsBtn" type="button" class="btn-outline">
+          <span id="keyDot" class="key-dot is-ready"></span>
+          <span id="keyStatusLabel">No Key Needed (Optional AI Key)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">Multi-Agent AI System</div>
+      <h1>Research<span>Mind</span></h1>
+      <p class="hero-sub">
+        Four specialized AI agents collaborate — searching, reading, writing,
+        and critiquing — to deliver a polished research report on any topic.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Alert Banner -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <div>
+        <strong id="alertTitle">Notice</strong>
+        <p id="alertMessage"></p>
+      </div>
+      <button id="dismissAlertBtn" type="button" class="btn-icon-close" aria-label="Dismiss alert">×</button>
+    </div>
+
+    <!-- Two-Column Workspace: Input Left, Pipeline Right -->
+    <section class="workspace-grid">
+      <!-- Left Column: Input Card & Example Chips -->
+      <div class="col-input">
+        <form id="researchForm" class="input-card" novalidate>
+          <label for="topicInput" class="input-label">Research Topic</label>
+          <input
+            id="topicInput"
+            type="text"
+            class="topic-input"
+            placeholder="e.g. Quantum computing breakthroughs in 2025"
+            autocomplete="off"
+            maxlength="240"
+            required
+          />
+          <div class="btn-row">
+            <button id="runPipelineBtn" type="submit" class="btn-primary">
+              <span id="runBtnLabel">⚡ Run Research Pipeline</span>
+            </button>
+            <button id="stopPipelineBtn" type="button" class="btn-danger hidden">
+              Stop
+            </button>
+          </div>
+        </form>
+
+        <div class="examples-row" aria-label="Example topics">
+          <span class="examples-label">TRY →</span>
+          <button type="button" class="example-chip" data-topic="LLM agents 2025">LLM agents 2025</button>
+          <button type="button" class="example-chip" data-topic="CRISPR gene editing">CRISPR gene editing</button>
+          <button type="button" class="example-chip" data-topic="Fusion energy progress">Fusion energy progress</button>
+        </div>
+      </div>
+
+      <!-- Right Column: 4-Stage Pipeline Tracker -->
+      <div class="col-pipeline">
+        <div class="pipeline-header-row">
+          <h2 class="section-heading">Pipeline</h2>
+          <span id="elapsedTimer" class="mono-timer">0.0s</span>
+        </div>
+
+        <div class="step-card" data-step="1">
+          <div class="step-header">
+            <span class="step-num">01</span>
+            <span class="step-title">Search Agent</span>
+            <span class="step-status status-waiting" data-status="1">WAITING</span>
+          </div>
+          <div class="step-desc">Gathers recent web information &amp; URLs</div>
+        </div>
+
+        <div class="step-card" data-step="2">
+          <div class="step-header">
+            <span class="step-num">02</span>
+            <span class="step-title">Reader Agent</span>
+            <span class="step-status status-waiting" data-status="2">WAITING</span>
+          </div>
+          <div class="step-desc">Inspects top sources &amp; extracts deep content</div>
+        </div>
+
+        <div class="step-card" data-step="3">
+          <div class="step-header">
+            <span class="step-num">03</span>
+            <span class="step-title">Writer Chain</span>
+            <span class="step-status status-waiting" data-status="3">WAITING</span>
+          </div>
+          <div class="step-desc">Drafts the full research report</div>
+        </div>
+
+        <div class="step-card" data-step="4">
+          <div class="step-header">
+            <span class="step-num">04</span>
+            <span class="step-title">Critic Chain</span>
+            <span class="step-status status-waiting" data-status="4">WAITING</span>
+          </div>
+          <div class="step-desc">Reviews &amp; scores the report</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section hidden">
+      <div class="divider"></div>
+
+      <div class="results-top-bar">
+        <h2 class="section-heading">Results</h2>
+        <div class="results-actions">
+          <button id="copyReportBtn" type="button" class="btn-outline">
+            <span id="copyBtnLabel">Copy Report</span>
+          </button>
+          <button id="downloadMdBtn" type="button" class="btn-outline">
+            ⬇ Download Report (.md)
+          </button>
+          <button id="newSearchBtn" type="button" class="btn-outline">
+            New Search
+          </button>
+        </div>
+      </div>
+
+      <!-- Raw Outputs in Expanders (matching app.py) -->
+      <details id="searchExpander" class="raw-expander">
+        <summary>🔍 Search Results (raw)</summary>
+        <div class="result-panel">
+          <div class="result-panel-title">Search Agent Output</div>
+          <pre id="rawSearchOutput" class="result-content">Waiting...</pre>
+        </div>
+      </details>
+
+      <details id="readerExpander" class="raw-expander">
+        <summary>📄 Scraped / Deep Content (raw)</summary>
+        <div class="result-panel">
+          <div class="result-panel-title">Reader Agent Output</div>
+          <pre id="rawReaderOutput" class="result-content">Waiting...</pre>
+        </div>
+      </details>
+
+      <!-- Grounded Sources -->
+      <div id="sourcesPanel" class="sources-panel hidden">
+        <div class="panel-label orange">🔗 Verified Sources</div>
+        <div id="sourcesList" class="sources-list"></div>
+      </div>
+
+      <!-- Final Research Report -->
+      <article id="reportPanel" class="report-panel hidden">
+        <div class="panel-label orange">📝 Final Research Report</div>
+        <div id="reportMarkdownBody" class="markdown-body"></div>
+      </article>
+
+      <!-- Critic Feedback -->
+      <article id="criticPanel" class="feedback-panel hidden">
+        <div class="critic-top">
+          <div class="panel-label green">🧐 Critic Feedback</div>
+          <span id="criticScoreBadge" class="score-pill">—/10</span>
+        </div>
+        <div id="criticMarkdownBody" class="markdown-body"></div>
+      </article>
+    </section>
+
+    <footer class="notice">
+      ResearchMind · Inspired by AkarshVyas/Multi-agent-research-system · Powered by Gemini 2.5 Flash
+    </footer>
+  </main>
+
+  <!-- API Key Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="hero-eyebrow">Configuration</span>
+          <h2 id="modalTitle">Gemini API Key</h2>
+        </div>
+        <button id="closeSettingsBtn" type="button" class="btn-icon-close" aria-label="Close modal">×</button>
+      </div>
+      <p class="modal-desc">
+        Saved only in your browser's <code>localStorage</code> and sent directly to Google's Gemini REST API.
+      </p>
+      <div class="studio-box">
+        <span>Need a free key?</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">
+          Get key from Google AI Studio ↗
+        </a>
+      </div>
+      <form id="apiKeyForm" class="key-form">
+        <label for="apiKeyInput" class="input-label">API Key</label>
+        <div class="key-input-wrap">
+          <input id="apiKeyInput" type="password" class="topic-input" placeholder="AIza..." autocomplete="off" />
+          <button id="toggleKeyBtn" type="button" class="key-toggle">Show</button>
+        </div>
+        <p id="keyErrorMsg" class="key-error hidden"></p>
+        <div class="modal-footer">
+          <button id="clearKeyBtn" type="button" class="btn-danger btn-sm">Clear</button>
+          <div class="modal-footer-right">
+            <button id="cancelSettingsBtn" type="button" class="btn-outline">Cancel</button>
+            <button type="submit" class="btn-primary btn-sm">Save Key</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
